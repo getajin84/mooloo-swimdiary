@@ -6,6 +6,9 @@ on:
       reel:
         description: "content/reels 아래 폴더 이름 (예: ep185_gift)"
         required: true
+      replace_media_id:
+        description: "(선택) 새로 올리기 전에 지울 기존 게시물 ID"
+        default: ""
       dry_run:
         description: "1이면 실제 게시 없이 확인만"
         default: "1"
@@ -29,6 +32,7 @@ jobs:
           ASSET_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/content/reels
           REEL: ${{ github.event.inputs.reel }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
+          REPLACE_MEDIA_ID: ${{ github.event.inputs.replace_media_id }}
         run: python publish/publish_reel.py
       - name: 게시 기록 저장
         if: always()

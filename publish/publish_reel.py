@@ -7,11 +7,12 @@
 캡션에 'EP.NNN ' 표기를 넣지 않는다: 매일 캐러셀 게시(publish.py)가 그 표기로 이미 올린 편인지 판단한다.
 
 환경변수: IG_USER_ID, IG_TOKEN, ASSET_BASE_URL(…/main/content/reels), DRY_RUN=1(확인만)
+          REPLACE_MEDIA_ID(선택): 새 릴스를 올리기 전에 지울 기존 게시물 ID (수정본으로 바꿀 때)
 """
 import json, os, sys, time, pathlib, urllib.parse, urllib.request, datetime
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from publish import api, now_kst  # 같은 토큰·재시도 규칙 사용
+from publish import api, now_kst, GRAPH, VER  # 같은 토큰·재시도 규칙 사용
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -26,6 +27,18 @@ def wait_video(cid):
             raise RuntimeError(f"릴스 컨테이너 상태 {st}: {r.get('status')}")
         time.sleep(10)
     raise RuntimeError("릴스 컨테이너 준비 시간 초과")
+
+
+def delete_media(mid):
+    """기존 게시물 삭제. 실패해도 게시는 이어 간다(결과만 출력)."""
+    url = f"{GRAPH}/{VER}/{mid}?" + urllib.parse.urlencode({"access_token": os.environ["IG_TOKEN"]})
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, method="DELETE"), timeout=60) as r:
+            print("기존 게시물 삭제:", mid, r.read().decode()[:200])
+            return True
+    except urllib.error.HTTPError as e:
+        print("기존 게시물 삭제 실패:", mid, e.code, e.read().decode()[:300])
+        return False
 
 
 def main():
@@ -46,6 +59,8 @@ def main():
             print("영상 공개주소:", r.status, r.headers.get("Content-Type"), r.headers.get("Content-Length"), url)
         print("[DRY] 캡션:\n" + meta["caption"])
         return 0
+    old = os.environ.get("REPLACE_MEDIA_ID", "").strip()
+    deleted = delete_media(old) if old else None
     cid = api("POST", f"{ig}/media", media_type="REELS", video_url=url, caption=meta["caption"],
               share_to_feed="true" if meta.get("share_to_feed", True) else "false")["id"]
     print("컨테이너:", cid)
@@ -53,7 +68,8 @@ def main():
     mid = api("POST", f"{ig}/media_publish", creation_id=cid)["id"]
     link = api("GET", mid, fields="permalink").get("permalink")
     done.write_text(json.dumps({"media_id": mid, "permalink": link,
-                                "at": now_kst().strftime("%Y-%m-%dT%H:%M:%S%z")}, ensure_ascii=False, indent=1))
+                                "at": now_kst().strftime("%Y-%m-%dT%H:%M:%S%z"),
+                                "replaced": old or None, "replaced_deleted": deleted}, ensure_ascii=False, indent=1))
     print("게시 완료:", mid, link)
     return 0
 
