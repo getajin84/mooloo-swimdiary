@@ -2,9 +2,10 @@ name: 릴스 게시
 
 on:
   schedule:
-    # 매일 1개(릴스 탭 전용). publish_on 이 오늘 이전인 미게시 릴스를 1개 올린다. 오늘 이미 올렸으면 아무것도 안 함.
-    - cron: "37 9 * * *"    # 18:37 KST
-    - cron: "13 11 * * *"   # 예비 20:13 KST (GitHub 예약이 늦거나 빠질 때)
+    # 매일 1개(릴스 탭 전용). 주 실행: Claude '수영일기 08시 게시 실행' 작업이 08:00 KST에 workflow_dispatch(reel=auto).
+    # 아래는 예비(GitHub 예약은 몇 시간씩 밀림). 오늘 이미 올렸으면 아무것도 안 함.
+    - cron: "17 23 * * *"   # 예비 08:17 KST
+    - cron: "43 1 * * *"    # 예비 10:43 KST
   workflow_dispatch:
     inputs:
       reel:
