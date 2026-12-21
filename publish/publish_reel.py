@@ -90,6 +90,10 @@ def main():
         with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
             print("영상 공개주소:", r.status, r.headers.get("Content-Type"), r.headers.get("Content-Length"), url)
         print("[DRY] 프로필 격자 공유:", "켬" if meta.get("share_to_feed", False) else "끔(릴스 탭만)")
+        recent = api("GET", f"{ig}/media", fields="id,media_type,media_product_type,permalink,timestamp", limit="12")
+        print("최근 게시물(중복 확인용):")
+        for m in recent.get("data", []):
+            print("  ", m.get("timestamp"), m.get("media_product_type"), m.get("permalink"))
         print("[DRY] 캡션:\n" + meta["caption"])
         return 0
     old = os.environ.get("REPLACE_MEDIA_ID", "").strip()
