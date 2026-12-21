@@ -68,3 +68,18 @@ Kim Mooloo, a Korean woman in her late 20s, short black bob hair, round thin-rim
 ### EP.185 장면
 - **scene_a** (0–7초): `Top-down view: Mooloo floats on her back in the pool, looking up with a puzzled, thinking expression, one finger on her chin; a small wrapped Christmas gift box with a red ribbon floats beside her; lane rope with white and blue floats at the left edge.` → 움직임: `She blinks, tilts her head thinking, then smiles brightly as an idea comes; ripples spread, the gift box bobs gently. Static camera.`
 - **scene_b** (7–14초): `Poolside, eye-level: Mooloo (swim cap, towel over shoulders) hands a small gift to her stylish friend Yoonseul (long brown ponytail, goggles pushed up on her head, pink-and-mint swimsuit); in the gift: a goggle case, a quick-dry towel and a waterproof pouch; a small decorated Christmas tree by the pool.` → 움직임: `Yoonseul opens the gift, gasps happily and hugs the waterproof pouch; Mooloo laughs. Gentle camera push-in.`
+
+---
+
+## 팁 릴스 자동 제작 (2026-12-21~, 하루 1개) ← 지금 기본
+
+12초 = 장면 3개 x 3초 + 끝카드 3초. 주간 지시서: `agent/REELS_WEEKLY_PROMPT.md`.
+
+```bash
+cd render && npm i && cd ..
+python3 tools/reels/make_reel.py content/reels/<폴더>/spec.json    # 예시: tools/reels/spec_example.json
+```
+
+- 그림: gemini-3.1-flash-image (캐릭터 참조 `tools/reels/ref/mooloo_ref.png`), 영상: gemini-omni-1.1-flash `/v1beta/interactions`, `response_format.duration: "3s"`.
+- 글씨·끝카드: `tools/reels/tip_layers.js` (프로필 3:4 격자 안전 영역 y 240~1680 안).
+- 게시: `.github/workflows/publish-reel.yml` 이 매일 18:37 KST, `publish_on` 이 된 릴스 1개를 릴스 탭에만.

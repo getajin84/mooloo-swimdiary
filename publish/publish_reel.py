@@ -1,6 +1,8 @@
 """물루 인스타그램 릴스 게시 (Instagram Graph API, Instagram 로그인 방식)
 
   REEL=<content/reels 아래 폴더 이름> python publish/publish_reel.py
+  REEL=auto python publish/publish_reel.py   # 매일 예약 실행: publish_on 이 오늘(KST) 이전인 미게시 릴스 중
+                                            # 가장 이른 것 1개. 오늘 이미 하나 올렸으면 아무것도 안 함.
 
 폴더에 video.mp4(9:16, H.264/AAC) + meta.json({"caption": ...}) 가 있어야 한다.
 릴스는 기본으로 릴스 탭에만 올린다(share_to_feed=false). 프로필 격자는 매일 3편 1줄 캐러셀이 수영장
@@ -44,8 +46,35 @@ def delete_media(mid):
         return False
 
 
+def pick_auto():
+    """하루 1개: publish_on <= 오늘(KST)인 미게시 릴스 중 가장 이른 것. 오늘 이미 올렸으면 None."""
+    today = now_kst().strftime("%Y-%m-%d")
+    todo = []
+    for d in sorted((ROOT / "content" / "reels").iterdir()):
+        m, posted = d / "meta.json", d / "posted.json"
+        if not m.exists():
+            continue
+        if posted.exists():
+            if json.loads(posted.read_text()).get("at", "").startswith(today):
+                print(f"오늘({today}) 릴스는 이미 게시됨:", d.name)
+                return None
+            continue
+        on = json.loads(m.read_text()).get("publish_on")
+        if on and on <= today:
+            todo.append((on, d.name))
+    if not todo:
+        print(f"오늘({today}) 올릴 릴스가 없습니다.")
+        return None
+    return sorted(todo)[0][1]
+
+
 def main():
     name = os.environ["REEL"].strip().strip("/")
+    if name in ("", "auto"):
+        name = pick_auto()
+        if not name:
+            return 0
+        print("오늘의 릴스:", name)
     d = ROOT / "content" / "reels" / name
     meta = json.loads((d / "meta.json").read_text())
     done = d / "posted.json"

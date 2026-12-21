@@ -1,11 +1,15 @@
 name: 릴스 게시
 
 on:
+  schedule:
+    # 매일 1개(릴스 탭 전용). publish_on 이 오늘 이전인 미게시 릴스를 1개 올린다. 오늘 이미 올렸으면 아무것도 안 함.
+    - cron: "37 9 * * *"    # 18:37 KST
+    - cron: "13 11 * * *"   # 예비 20:13 KST (GitHub 예약이 늦거나 빠질 때)
   workflow_dispatch:
     inputs:
       reel:
-        description: "content/reels 아래 폴더 이름 (예: ep185_gift)"
-        required: true
+        description: "content/reels 아래 폴더 이름 (auto = 오늘 차례인 릴스)"
+        default: "auto"
       replace_media_id:
         description: "(선택) 새로 올리기 전에 지울 기존 게시물 ID"
         default: ""
@@ -30,8 +34,8 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           ASSET_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/content/reels
-          REEL: ${{ github.event.inputs.reel }}
-          DRY_RUN: ${{ github.event.inputs.dry_run }}
+          REEL: ${{ github.event.inputs.reel || 'auto' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
           REPLACE_MEDIA_ID: ${{ github.event.inputs.replace_media_id }}
         run: python publish/publish_reel.py
       - name: 게시 기록 저장

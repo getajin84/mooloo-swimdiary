@@ -1,0 +1,179 @@
+"""수영 팁 릴스(9:16, 12초 = 3초 x 3장면 + 끝카드 3초)를 spec.json 하나로 만든다.
+
+  python3 tools/reels/make_reel.py content/reels/<이름>/spec.json [--redo 2] [--layers-only]
+
+spec.json 예시는 tools/reels/spec_example.json. 결과는 spec 옆에 video.mp4, meta.json, preview.jpg.
+중간 파일(그림·클립)은 work/reels/<이름>/ 에 남고, 있으면 다시 만들지 않는다(돈 드는 생성은 장면당 1번).
+  --redo N       N번 장면만 그림·영상을 다시 만든다(결과가 이상할 때 1번만).
+  --redo-clip N  N번 장면의 영상만 다시 만든다(그림은 그대로).
+  --layers-only  글씨·끝카드·합치기만 다시 한다(무료).
+
+키: 환경 변수 GEMINI_API_KEY (또는 gemini_api_key). 채팅·파일·커밋에 키를 쓰지 않는다.
+모델: 그림 gemini-3.1-flash-image, 영상 gemini-omni-1.1-flash(/v1beta/interactions, duration "3s").
+
+배치 규칙(프로필 격자 3:4 안전 영역): 1080x1920 기준 y 240~1680 안에 글씨와 핵심 그림을 둔다.
+영상 AI는 상상풍선 같은 요소를 옮겨 버리므로, 위치가 중요한 글씨는 전부 PNG 레이어로 얹는다.
+"""
+import argparse, base64, json, os, pathlib, subprocess, sys, urllib.request, urllib.error
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+HERE = pathlib.Path(__file__).resolve().parent
+API = "https://generativelanguage.googleapis.com/v1beta"
+IMG_MODEL = os.environ.get("REEL_IMAGE_MODEL", "gemini-3.1-flash-image")
+VID_MODEL = os.environ.get("REEL_VIDEO_MODEL", "gemini-omni-1.1-flash")
+STYLE = ("Semi-realistic Japanese anime illustration style, soft cel shading, delicate line art, "
+         "bright clean colors, high detail, 9:16 vertical. No text, no letters, no logos, no watermark.")
+CHAR = ("Kim Mooloo: a Korean woman in her late 20s, short black bob hair, round thin-rimmed glasses "
+        "(clear swim goggles instead when swimming), warm friendly face; at the pool a lavender purple silicone "
+        "swim cap and a teal-and-lavender one-piece swimsuit.")
+FRIEND = ("Yoonseul: Mooloo's stylish friend, long brown ponytail, goggles pushed up on her head, "
+          "pink-and-mint one-piece swimsuit.")
+REF = HERE / "ref" / "mooloo_ref.png"
+
+
+def key():
+    k = os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini_api_key")
+    if not k:
+        sys.exit("GEMINI_API_KEY 가 없습니다 (mooloo-swimdiary 클라우드 환경에서 실행)")
+    return k
+
+
+def post(url, body, timeout=600):
+    req = urllib.request.Request(url, data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": key()})
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=timeout))
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"{url.split('/')[-1]} → {e.code} {e.read()[:600].decode()}")
+
+
+def gen_image(prompt, out, refs):
+    parts = [{"inline_data": {"mime_type": "image/png", "data": base64.b64encode(r.read_bytes()).decode()}} for r in refs]
+    parts.append({"text": prompt})
+    r = post(f"{API}/models/{IMG_MODEL}:generateContent",
+             {"contents": [{"parts": parts}],
+              "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "9:16"}}})
+    for c in r.get("candidates", []):
+        for p in c.get("content", {}).get("parts", []):
+            d = p.get("inlineData") or p.get("inline_data")
+            if d:
+                raw = out.with_suffix(".raw")
+                raw.write_bytes(base64.b64decode(d["data"]))
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf", "scale=1080:1920", str(out)], check=True)
+                raw.unlink()
+                return
+    raise RuntimeError("그림이 안 왔습니다: " + json.dumps(r)[:400])
+
+
+def gen_clip(img, prompt, out, seconds=3):
+    body = {"model": VID_MODEL,
+            "input": [{"type": "image", "mime_type": "image/png", "data": base64.b64encode(img.read_bytes()).decode()},
+                      {"type": "text", "text": prompt}],
+            "response_format": {"type": "video", "aspect_ratio": "9:16", "resolution": "720p", "duration": f"{seconds}s"}}
+    r = post(f"{API}/interactions", body, timeout=900)
+
+    def walk(o):
+        if isinstance(o, dict):
+            if o.get("type") == "video" or "video" in str(o.get("mime_type", "")):
+                yield o
+            for v in o.values():
+                yield from walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                yield from walk(v)
+    for v in walk(r):
+        if v.get("data"):
+            out.write_bytes(base64.b64decode(v["data"]))
+            return r.get("usage", {}).get("total_output_tokens")
+        if v.get("uri"):
+            req = urllib.request.Request(v["uri"], headers={"x-goog-api-key": key()})
+            out.write_bytes(urllib.request.urlopen(req, timeout=300).read())
+            return r.get("usage", {}).get("total_output_tokens")
+    raise RuntimeError("영상이 안 왔습니다: status=" + str(r.get("status")))
+
+
+def scene_prompt(sc):
+    who = CHAR + (" " + FRIEND if sc.get("with_friend") else "")
+    top = sc.get("empty_top", 35)
+    return (f"Attached image is the character and STYLE reference for Kim Mooloo: keep her face, hair, glasses and "
+            f"rendering style consistent. Do not copy its pose or background, and do not copy any text.\n\n"
+            f"{sc['image']}\n\nCharacters: {who}\n"
+            f"Composition: the top {top}% of the frame is plain background only (sky, water or wall, no objects, "
+            f"reserved for a title). Keep faces and key objects between {top + 5}% and 85% of the frame height.\n{STYLE}")
+
+
+def motion_prompt(sc):
+    return (f"Animate this exact image, starting from this frame. {sc['motion']} Keep the same characters, outfits, "
+            f"colors and framing; keep the top area empty. Semi-realistic anime illustration style with soft cel "
+            f"shading. No text, no new characters, no new objects. No music, no speech.")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("spec")
+    ap.add_argument("--redo", type=int, default=0)
+    ap.add_argument("--redo-clip", type=int, default=0)
+    ap.add_argument("--layers-only", action="store_true")
+    a = ap.parse_args()
+    spec_path = pathlib.Path(a.spec).resolve()
+    spec = json.loads(spec_path.read_text())
+    out_dir = spec_path.parent
+    work = ROOT / "work" / "reels" / out_dir.name
+    work.mkdir(parents=True, exist_ok=True)
+    scenes = spec["scenes"]
+    assert len(scenes) == 3, "장면은 3개"
+    log = []
+    for i, sc in enumerate(scenes, 1):
+        img, clip = work / f"s{i}.png", work / f"c{i}.mp4"
+        if a.redo == i:
+            img.unlink(missing_ok=True); clip.unlink(missing_ok=True)
+        if a.redo_clip == i:
+            clip.unlink(missing_ok=True)
+        if a.layers_only:
+            continue
+        if not img.exists():
+            print(f"장면 {i} 그림 생성…", flush=True)
+            gen_image(scene_prompt(sc), img, [REF])
+        if not clip.exists():
+            print(f"장면 {i} 영상 생성…", flush=True)
+            tok = gen_clip(img, motion_prompt(sc), clip)
+            log.append({"scene": i, "video_tokens": tok})
+    # 글씨 레이어 + 끝카드
+    layers = {"title": spec["title"], "subtitle": spec.get("subtitle", ""), "title_light": spec.get("title_light", False),
+              "captions": [sc.get("text", "") for sc in scenes], "out": str(work)}
+    (work / "layers.json").write_text(json.dumps(layers, ensure_ascii=False))
+    subprocess.run(["node", str(HERE / "tip_layers.js"), str(work / "layers.json")], check=True, cwd=ROOT)
+    # 합치기
+    N = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,format=yuv420p,trim=duration=3,setpts=PTS-STARTPTS"
+    ins, fc = [], []
+    for i in range(1, 4):
+        ins += ["-i", str(work / f"c{i}.mp4")]
+    ins += ["-i", str(work / "end.mp4")]
+    for i in range(1, 4):
+        ins += ["-loop", "1", "-t", "3", "-i", str(work / f"t{i}.png")]
+    ins += ["-f", "lavfi", "-t", "12", "-i", "anullsrc=r=44100:cl=stereo"]
+    for i in range(3):
+        fade = "" if i == 0 else ",fade=in:st=0.2:d=0.4:alpha=1"
+        fc.append(f"[{i}:v]{N}[a{i}];[{4 + i}:v]format=rgba{fade}[t{i}];[a{i}][t{i}]overlay=0:0:shortest=1[v{i}]")
+    fc.append(f"[3:v]{N}[v3];[v0][v1][v2][v3]concat=n=4:v=1:a=0[v]")
+    video = out_dir / "video.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y"] + ins + ["-filter_complex", ";".join(fc), "-map", "[v]", "-map", "7:a",
+                    "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac",
+                    "-shortest", "-movflags", "+faststart", str(video)], check=True)
+    # 미리보기: 각 구간 가운데 프레임 + 3:4 격자 선
+    shots = []
+    for k, t in enumerate([1.5, 4.5, 7.5, 10.5]):
+        p = work / f"p{k}.jpg"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", str(video), "-frames:v", "1", "-vf",
+                        "drawbox=y=240:w=iw:h=1440:color=red@0.8:t=5,scale=270:-1", str(p)], check=True)
+        shots += ["-i", str(p)]
+    subprocess.run(["ffmpeg", "-v", "error", "-y"] + shots + ["-filter_complex", "hstack=4", str(out_dir / "preview.jpg")], check=True)
+    meta = {"name": out_dir.name, "caption": spec["caption"], "share_to_feed": False}
+    if spec.get("publish_on"):
+        meta["publish_on"] = spec["publish_on"]
+    (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    print("ok", video, log)
+
+
+if __name__ == "__main__":
+    main()
