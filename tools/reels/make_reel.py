@@ -7,6 +7,8 @@ spec.json 예시는 tools/reels/spec_example.json. 결과는 spec 옆에 video.m
   --redo N       N번 장면만 그림·영상을 다시 만든다(결과가 이상할 때 1번만).
   --redo-clip N  N번 장면의 영상만 다시 만든다(그림은 그대로).
   --layers-only  글씨·끝카드·합치기만 다시 한다(무료).
+비용 절약(2026-12-21 사용자: 추가 결제 없이): 영상 AI는 기본으로 1번 장면(제목 장면)만 쓰고, 나머지는 그림을
+천천히 확대한 정지 클립으로 만든다. spec "video_scenes": [1,2,3] 이면 전부 영상. 한도 초과(429)면 자동으로 정지 클립.
 
 키: 환경 변수 GEMINI_API_KEY (또는 gemini_api_key). 채팅·파일·커밋에 키를 쓰지 않는다.
 모델: 그림 gemini-3.1-flash-image, 영상 gemini-omni-1.1-flash(/v1beta/interactions, duration "3s").
@@ -92,6 +94,14 @@ def gen_clip(img, prompt, out, seconds=3):
     raise RuntimeError("영상이 안 왔습니다: status=" + str(r.get("status")))
 
 
+def still_clip(img, out, seconds=3):
+    """영상 AI 대신 그림을 천천히 확대한 3초 클립(무료)."""
+    f = seconds * 30
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(img), "-vf",
+                    f"scale=2160:3840,zoompan=z='1+0.05*on/{f}':d={f}:x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':s=1080x1920:fps=30,format=yuv420p",
+                    "-frames:v", str(f), "-c:v", "libx264", "-crf", "18", str(out)], check=True)
+
+
 def scene_prompt(sc):
     who = CHAR + (" " + FRIEND if sc.get("with_friend") else "")
     top = sc.get("empty_top", 35)
@@ -123,6 +133,9 @@ def main():
     scenes = spec["scenes"]
     assert len(scenes) == 3, "장면은 3개"
     log = []
+    # 영상 AI를 쓸 장면(비용 절약): spec "video_scenes" 또는 환경 변수 REEL_VIDEO_SCENES="1" (기본: 1번 장면만)
+    vs = os.environ.get("REEL_VIDEO_SCENES") or ",".join(map(str, spec.get("video_scenes", [1])))
+    video_scenes = {int(x) for x in vs.split(",") if x.strip()}
     for i, sc in enumerate(scenes, 1):
         img, clip = work / f"s{i}.png", work / f"c{i}.mp4"
         if a.redo == i:
@@ -135,9 +148,20 @@ def main():
             print(f"장면 {i} 그림 생성…", flush=True)
             gen_image(scene_prompt(sc), img, [REF])
         if not clip.exists():
+            if i not in video_scenes:
+                still_clip(img, clip)
+                log.append({"scene": i, "video": "still"})
+                continue
             print(f"장면 {i} 영상 생성…", flush=True)
-            tok = gen_clip(img, motion_prompt(sc), clip)
-            log.append({"scene": i, "video_tokens": tok})
+            try:
+                tok = gen_clip(img, motion_prompt(sc), clip)
+                log.append({"scene": i, "video_tokens": tok})
+            except RuntimeError as e:
+                if "429" not in str(e) and "RESOURCE_EXHAUSTED" not in str(e) and "quota" not in str(e).lower():
+                    raise
+                print(f"  ! 영상 한도 초과 → 장면 {i}는 정지 그림 확대로 대신: {str(e)[:160]}")
+                still_clip(img, clip)
+                log.append({"scene": i, "video": "still (quota)"})
     # 글씨 레이어 + 끝카드
     layers = {"title": spec["title"], "subtitle": spec.get("subtitle", ""), "title_light": spec.get("title_light", False),
               "captions": [sc.get("text", "") for sc in scenes], "out": str(work)}

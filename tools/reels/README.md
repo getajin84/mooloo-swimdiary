@@ -73,7 +73,7 @@ Kim Mooloo, a Korean woman in her late 20s, short black bob hair, round thin-rim
 
 ## 팁 릴스 자동 제작 (2026-12-21~, 하루 1개) ← 지금 기본
 
-12초 = 장면 3개 x 3초 + 끝카드 3초. 주간 지시서: `agent/REELS_WEEKLY_PROMPT.md`.
+12초 = 장면 3개 x 3초 + 끝카드 3초. 매일 지시서: `agent/REELS_DAILY_PROMPT.md` (05:47 제작 → 08:00 게시). 영상 AI는 1번 장면만(비용 절약).
 
 ```bash
 cd render && npm i && cd ..
@@ -82,4 +82,4 @@ python3 tools/reels/make_reel.py content/reels/<폴더>/spec.json    # 예시: t
 
 - 그림: gemini-3.1-flash-image (캐릭터 참조 `tools/reels/ref/mooloo_ref.png`), 영상: gemini-omni-1.1-flash `/v1beta/interactions`, `response_format.duration: "3s"`.
 - 글씨·끝카드: `tools/reels/tip_layers.js` (프로필 3:4 격자 안전 영역 y 240~1680 안).
-- 게시: `.github/workflows/publish-reel.yml` 이 매일 18:37 KST, `publish_on` 이 된 릴스 1개를 릴스 탭에만.
+- 게시: 08:00 KST에 `publish-reel.yml`(reel=auto) → `publish_on` 이 된 릴스 1개를 릴스 탭에만.
