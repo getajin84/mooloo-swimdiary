@@ -24,6 +24,7 @@ def main():
     ap.add_argument('--clip', type=float, default=4.0, help='클립마다 쓸 초')
     ap.add_argument('--still', type=float, default=1.5, help='정지 컷마다 초')
     ap.add_argument('--end', type=float, default=2.0)
+    ap.add_argument('--title', default='title.png', help='첫 장면 글씨 레이어 (애니풍은 tip_title.png)')
     a = ap.parse_args()
     d = lambda f: os.path.join(a.dir, f)
 
@@ -58,7 +59,7 @@ def main():
         n += 1
         parts.append(chain)
 
-    add_clip('clip_cover.mp4', 'start_cover.png', overlay='title.png')
+    add_clip('clip_cover.mp4', 'start_cover.png', overlay=a.title)
     for p in [x for x in a.panels.split(',') if x]:
         add_still(f'panel_{p}.png', a.still)
     add_clip('clip_hero.mp4', 'start_hero.png')

@@ -58,7 +58,7 @@ Veo 3.1 Lite 720p 기준 $0.05/초 → 6초 2장면 약 $0.6(약 900원). Fast�
 1. **시작 그림 생성** (Gemini 이미지 모델, 같은 키·같은 호스트). 장면당 1장, 9:16, 위 1/4은 제목 자리로 물결만 비워 둔다.
 2. **움직임** (Veo 정식 또는 gemini-omni-1.1-flash, 이미지→영상, 9:16, 720p). 장면당 6~8초 1회.
 3. **글씨**: `node tools/reels/overlay.js tip "수영 친구 선물,|뭐 주지?" "사이즈 걱정 없는 소품 3가지" <폴더>` → tip_title.png 를 첫 장면 위에 얹는다.
-4. **엮기**: assemble.py (`--panels ""` 로 정지 컷 없이, 클립 2개 + 엔드카드).
+4. **엮기**: assemble.py --panels "" --clip 7 --title tip_title.png (clip_cover.mp4=scene_a, clip_hero.mp4=scene_b).
 
 ### 김물루 애니풍 설정 (모든 장면 공통 문장)
 ```
