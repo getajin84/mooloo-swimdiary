@@ -52,12 +52,13 @@
 - 문제가 있으면 그 장면만 **1번** 다시 만든다: 그림이 문제면 `--redo N`, 움직임만 문제면 `--redo-clip N`. 글씨 문제면 spec을 고치고 `--layers-only`(무료). 그래도 안 되면 그 편은 빼고 보고한다.
 - 생성은 돈이 드니 시험 삼아 여러 번 돌리지 않는다.
 
-## 4. 올리기 준비
-- 새 브랜치 `draft/reel-<오늘 날짜>` 에 `content/reels/<폴더>/`(spec.json, meta.json, video.mp4, preview.jpg)를 커밋한다. `work/` 는 커밋하지 않는다.
-- main으로 PR을 연다. 본문: 날짜·제목·EP·팁 한 줄 + preview.jpg.
-- 점검을 마쳤으면 07:45 KST 전에 PR을 직접 병합한다(주간 수영일기와 같은 방식). main 직접 push는 금지.
-- 08:00 KST에 '수영일기 08시 게시 실행' 작업이 `.github/workflows/publish-reel.yml`(reel=auto)을 실행해 오늘 차례 릴스 1개를 **릴스 탭에만** 올린다(share_to_feed=false). GitHub 예약(08:17·10:43 KST)은 예비. 인스타에 직접 게시하지 않는다.
+## 4. 올리기 준비 + 사용자 확인 (2026-12-21 사용자 결정: 게시 전에 채팅에서 확인)
+- 새 브랜치 `draft/reel-<오늘 날짜>` 에 `content/reels/<폴더>/`(spec.json, meta.json, video.mp4, preview.jpg)를 커밋한다. `work/` 는 커밋하지 않는다. meta.json 은 `"approved": false`.
+- main으로 PR을 열고, 점검을 마쳤으면 직접 병합한다(main 직접 push 금지). 이 단계에선 게시되지 않는다(승인 전이라 08:00 게시가 건너뜀).
+- 영상을 `/mnt/project-files/reels/daily/<오늘 날짜>_<폴더>.mp4` 로 복사하고, 이 스레드에 **영상을 첨부해** 올린다: 제목·EP·장면 3개 설명 한 줄씩·캡션 첫 줄 + "괜찮으면 '올려', 고칠 곳이 있으면 장면 번호와 함께 말씀해 주세요".
+- 사용자가 승인하면: meta.json `"approved": true` 로 바꾸는 PR → 병합. 08:00 전이면 08:00 게시 작업이 올리고, 08:00이 지났으면 바로 `publish-reel.yml`(reel=<폴더>, dry_run=0)을 실행해 올린 뒤 링크를 알린다.
+- 수정 요청이면: spec.json 을 고쳐 해당 장면만 `--redo N`(그림+영상) / `--redo-clip N`(움직임만) / `--layers-only`(글씨만)로 다시 만들고, 같은 방식으로 다시 올려 확인받는다. 사용자가 요청한 수정은 횟수 제한 없이 하되, 시험 삼아 돌리지는 않는다.
+- 사용자가 답할 때까지 게시하지 않는다. 인스타에 직접 게시하지 않는다(항상 워크플로로).
 
 ## 5. 보고
-- Slack #알림(채널 ID C0ATPK1SMKK)에 짧게: 오늘 릴스 제목·EP, PR 링크, 다시 만든 장면이나 정지 클립 대체 여부. 만들지 않았으면 이유 한 줄.
-- 같은 내용을 마지막 답변으로 남긴다.
+- Slack #알림(채널 ID C0ATPK1SMKK)에 짧게: 오늘 릴스 제목·EP, "채팅에서 확인 대기 중", PR 링크. 만들지 않았으면 이유 한 줄.

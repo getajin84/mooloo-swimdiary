@@ -192,7 +192,7 @@ def main():
                         "drawbox=y=240:w=iw:h=1440:color=red@0.8:t=5,scale=270:-1", str(p)], check=True)
         shots += ["-i", str(p)]
     subprocess.run(["ffmpeg", "-v", "error", "-y"] + shots + ["-filter_complex", "hstack=4", str(out_dir / "preview.jpg")], check=True)
-    meta = {"name": out_dir.name, "caption": spec["caption"], "share_to_feed": False}
+    meta = {"name": out_dir.name, "caption": spec["caption"], "share_to_feed": False, "approved": False}
     if spec.get("publish_on"):
         meta["publish_on"] = spec["publish_on"]
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
