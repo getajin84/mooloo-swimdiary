@@ -2,7 +2,10 @@
 
   REEL=<content/reels 아래 폴더 이름> python publish/publish_reel.py
 
-폴더에 video.mp4(9:16, H.264/AAC) + meta.json({"caption": ..., "share_to_feed": true}) 가 있어야 한다.
+폴더에 video.mp4(9:16, H.264/AAC) + meta.json({"caption": ...}) 가 있어야 한다.
+릴스는 기본으로 릴스 탭에만 올린다(share_to_feed=false). 프로필 격자는 매일 3편 1줄 캐러셀이 수영장
+그리드로 이어지도록 짜여 있어서, 릴스가 낱개로 끼면 아래 줄이 전부 한 칸씩 밀린다(2026-12-21 결정).
+격자에도 올려야 할 때만 meta.json에 "share_to_feed": true 를 적고, 그때는 3개를 한 줄로 맞춘다.
 게시하면 같은 폴더에 posted.json 을 남기고, 그 파일이 있으면 다시 올리지 않는다(중복 방지).
 캡션에 'EP.NNN ' 표기를 넣지 않는다: 매일 캐러셀 게시(publish.py)가 그 표기로 이미 올린 편인지 판단한다.
 
@@ -57,12 +60,13 @@ def main():
         print("게시 한도:", api("GET", f"{ig}/content_publishing_limit", fields="quota_usage,config"))
         with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
             print("영상 공개주소:", r.status, r.headers.get("Content-Type"), r.headers.get("Content-Length"), url)
+        print("[DRY] 프로필 격자 공유:", "켬" if meta.get("share_to_feed", False) else "끔(릴스 탭만)")
         print("[DRY] 캡션:\n" + meta["caption"])
         return 0
     old = os.environ.get("REPLACE_MEDIA_ID", "").strip()
     deleted = delete_media(old) if old else None
     cid = api("POST", f"{ig}/media", media_type="REELS", video_url=url, caption=meta["caption"],
-              share_to_feed="true" if meta.get("share_to_feed", True) else "false")["id"]
+              share_to_feed="true" if meta.get("share_to_feed", False) else "false")["id"]
     print("컨테이너:", cid)
     wait_video(cid)
     mid = api("POST", f"{ig}/media_publish", creation_id=cid)["id"]
