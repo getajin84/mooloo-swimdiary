@@ -48,3 +48,23 @@ python3 tools/reels/assemble.py work/ep185 work/ep185/reel_ep185.mp4
 ## 비용 감
 
 Veo 3.1 Lite 720p 기준 $0.05/초 → 6초 2장면 약 $0.6(약 900원). Fast는 그 두 배. 성공한 생성에만 과금된다.
+
+---
+
+## 애니풍 버전 (2026-12-21 사용자 참조 이미지 기준) ← 지금 기본
+
+사용자가 고른 릴스 스타일: **반실사 애니 일러스트**, 위에서 내려다본 맑은 수영장 물결·빛 반사, 보라색 수모 캐릭터, 위쪽에 굵은 고딕 큰 제목 + 흰 알약 부제. 그림일기 컷은 쓰지 않고 장면을 새로 그린다.
+
+1. **시작 그림 생성** (Gemini 이미지 모델, 같은 키·같은 호스트). 장면당 1장, 9:16, 위 1/4은 제목 자리로 물결만 비워 둔다.
+2. **움직임** (Veo 정식 또는 gemini-omni-1.1-flash, 이미지→영상, 9:16, 720p). 장면당 6~8초 1회.
+3. **글씨**: `node tools/reels/overlay.js tip "수영 친구 선물,|뭐 주지?" "사이즈 걱정 없는 소품 3가지" <폴더>` → tip_title.png 를 첫 장면 위에 얹는다.
+4. **엮기**: assemble.py (`--panels ""` 로 정지 컷 없이, 클립 2개 + 엔드카드).
+
+### 김물루 애니풍 설정 (모든 장면 공통 문장)
+```
+Kim Mooloo, a Korean woman in her late 20s, short black bob hair, round thin-rimmed glasses, warm friendly face, lavender purple silicone swim cap, clear swim goggles, teal-and-lavender one-piece athletic swimsuit. Semi-realistic Japanese anime illustration style, soft cel shading, delicate line art, clear turquoise pool water with caustic light patterns and gentle ripples, bright airy daylight, high detail, 9:16 vertical. Leave the top quarter as open water with no objects for a title. No text, no logos, no watermark.
+```
+
+### EP.185 장면
+- **scene_a** (0–7초): `Top-down view: Mooloo floats on her back in the pool, looking up with a puzzled, thinking expression, one finger on her chin; a small wrapped Christmas gift box with a red ribbon floats beside her; lane rope with white and blue floats at the left edge.` → 움직임: `She blinks, tilts her head thinking, then smiles brightly as an idea comes; ripples spread, the gift box bobs gently. Static camera.`
+- **scene_b** (7–14초): `Poolside, eye-level: Mooloo (swim cap, towel over shoulders) hands a small gift to her stylish friend Yoonseul (long brown ponytail, goggles pushed up on her head, pink-and-mint swimsuit); in the gift: a goggle case, a quick-dry towel and a waterproof pouch; a small decorated Christmas tree by the pool.` → 움직임: `Yoonseul opens the gift, gasps happily and hugs the waterproof pouch; Mooloo laughs. Gentle camera push-in.`
