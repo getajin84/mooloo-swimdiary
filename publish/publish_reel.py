@@ -1,8 +1,9 @@
 """물루 인스타그램 릴스 게시 (Instagram Graph API, Instagram 로그인 방식)
 
   REEL=<content/reels 아래 폴더 이름> python publish/publish_reel.py
-  REEL=auto python publish/publish_reel.py   # 매일 예약 실행: publish_on 이 오늘(KST) 이전인 미게시 릴스 중
+  REEL=auto python publish/publish_reel.py   # 매일 예약 실행: publish_on 이 오늘(KST) 이전이고 meta.json "approved": true 인 미게시 릴스 중
                                             # 가장 이른 것 1개. 오늘 이미 하나 올렸으면 아무것도 안 함.
+                                            # 2026-12-21 사용자 결정: 릴스는 사용자가 채팅에서 확인·승인한 것만 게시.
 
 폴더에 video.mp4(9:16, H.264/AAC) + meta.json({"caption": ...}) 가 있어야 한다.
 릴스는 기본으로 릴스 탭에만 올린다(share_to_feed=false). 프로필 격자는 매일 3편 1줄 캐러셀이 수영장
@@ -59,7 +60,11 @@ def pick_auto():
                 print(f"오늘({today}) 릴스는 이미 게시됨:", d.name)
                 return None
             continue
-        on = json.loads(m.read_text()).get("publish_on")
+        mm = json.loads(m.read_text())
+        on = mm.get("publish_on")
+        if on and on <= today and not mm.get("approved"):
+            print(f"  {d.name}: 사용자 확인 전(approved 없음) → 건너뜀")
+            continue
         if on and on <= today:
             todo.append((on, d.name))
     if not todo:
