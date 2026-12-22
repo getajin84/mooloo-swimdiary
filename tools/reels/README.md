@@ -9,7 +9,7 @@
 | 10–14초 | 주인공 컷 움직임 | 영상 AI (`start_hero.png`에서 시작) |
 | 14–16초 | 마지막 카드(로고·앱 안내) | `overlay.js` |
 
-소리는 무음 트랙만 넣는다. 음악은 인스타 앱에서 고른다(인스타 음악을 쓰면 노출에 유리).
+소리: make_reel.py 가 끝에 `add_music.py` 를 불러 Gemini Lyria(lyria-3-clip-preview)로 만든 배경 음악을 영상에 넣는다(spec "music" 으로 분위기, 곡은 같은 폴더 music.mp3 로 다시 쓰임, `--redo-music` 이면 새 곡). 이미 올린 릴스엔 앱에서 음악을 넣을 수 없고, 인스타 Audio API는 Facebook 로그인 토큰 전용이라 지금 토큰으론 못 쓴다(2026-12-23 확인).
 
 ## 순서
 
