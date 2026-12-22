@@ -2,9 +2,9 @@ name: 릴스 게시
 
 on:
   schedule:
-    # 매일 1개(릴스 탭 전용). 주 실행: Claude '수영일기 08시 게시 실행' 작업이 08:00 KST에 workflow_dispatch(reel=auto).
+    # 매일 1개(릴스 탭 전용). 주 실행: Claude '물루 릴스 07시 게시 실행' 작업이 07:00 KST에 workflow_dispatch(reel=auto).
     # 아래는 예비(GitHub 예약은 몇 시간씩 밀림). 오늘 이미 올렸으면 아무것도 안 함.
-    - cron: "17 23 * * *"   # 예비 08:17 KST
+    - cron: "17 22 * * *"   # 예비 07:17 KST
     - cron: "43 1 * * *"    # 예비 10:43 KST
   workflow_dispatch:
     inputs:
