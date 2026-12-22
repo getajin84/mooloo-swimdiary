@@ -32,6 +32,7 @@
   - `motion`: 3초 동안의 움직임 한두 가지 + 카메라("Static camera." 또는 "Gentle slow camera push-in.").
   - `text`: ②·③ 장면 위 문구(①은 비움). 한 줄 12자 안팎, 최대 2줄. ③에는 팁의 핵심을 쓴다.
   - `empty_top`: 위쪽 비울 비율(기본 35, 제목 장면은 42).
+- `music`: 배경 음악 분위기(영어 한 줄, 악기·느낌·BPM). 보컬 없이 밝고 귀엽게, 장면 흐름(문제→반전→해결)에 맞게. 예) "Cheerful bubbly instrumental: ukulele, glockenspiel, soft claps, bubble-pop synth plucks, 118 BPM". 스크립트가 Lyria로 만들어 영상에 넣는다(게시 후 앱에서 음악을 넣을 수 없어서).
 - `caption`: 아래 형식. 캡션에 `EP.NNN ` 표기는 넣지 않는다(캐러셀 게시가 그 표기로 게시 여부를 판단한다).
 ```
 <title을 한 줄로> <이모지>
@@ -58,9 +59,9 @@
 ## 4. 올리기 준비 + 사용자 확인 (2026-12-21 사용자 결정: 게시 전에 채팅에서 확인)
 - 새 브랜치 `draft/reel-<내일 날짜>` 에 `content/reels/<폴더>/`(spec.json, meta.json, video.mp4, preview.jpg)를 커밋한다. `work/` 는 커밋하지 않는다. meta.json 은 `"approved": false`.
 - main으로 PR을 열고, 점검을 마쳤으면 직접 병합한다(main 직접 push 금지). 이 단계에선 게시되지 않는다(승인 전이라 07:00 게시가 건너뜀).
-- 영상을 `/mnt/project-files/reels/daily/<내일 날짜>_<폴더>.mp4` 로 복사하고, 이 스레드에 **영상을 첨부해** 올린다: 게시 날짜(내일 07:00)·제목·EP·장면 3개 설명 한 줄씩·캡션 첫 줄 + "괜찮으면 '올려', 고칠 곳이 있으면 장면 번호와 함께 말씀해 주세요".
+- 영상을 `/mnt/project-files/reels/daily/<내일 날짜>_<폴더>.mp4` 로 복사하고, 이 스레드에 **영상을 첨부해** 올린다: 게시 날짜(내일 07:00)·제목·EP·장면 3개 설명 한 줄씩·배경 음악 분위기 한 줄·캡션 첫 줄 + "괜찮으면 '올려', 고칠 곳이 있으면 장면 번호와 함께 말씀해 주세요".
 - 사용자가 승인하면: meta.json `"approved": true` 로 바꾸는 PR → 병합. 게시일 07:00 전이면 '물루 릴스 07시 게시 실행' 작업이 올리고, 게시일 07:00이 지났으면 바로 `publish-reel.yml`(reel=<폴더>, dry_run=0)을 실행해 올린 뒤 링크를 알린다.
-- 수정 요청이면: spec.json 을 고쳐 해당 장면만 `--redo N`(그림+영상) / `--redo-clip N`(움직임만) / `--layers-only`(글씨만)로 다시 만들고, 같은 방식으로 다시 올려 확인받는다. 사용자가 요청한 수정은 횟수 제한 없이 하되, 시험 삼아 돌리지는 않는다.
+- 수정 요청이면: spec.json 을 고쳐 해당 장면만 `--redo N`(그림+영상) / `--redo-clip N`(움직임만) / `--layers-only`(글씨만) / 음악만 바꾸려면 spec `music` 을 고치고 `python3 tools/reels/add_music.py <spec> --redo` 로 다시 만들고, 같은 방식으로 다시 올려 확인받는다. 사용자가 요청한 수정은 횟수 제한 없이 하되, 시험 삼아 돌리지는 않는다.
 - 사용자가 답할 때까지 게시하지 않는다. 인스타에 직접 게시하지 않는다(항상 워크플로로).
 
 ## 5. 보고

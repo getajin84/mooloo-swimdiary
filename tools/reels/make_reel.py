@@ -124,6 +124,7 @@ def main():
     ap.add_argument("--redo", type=int, default=0)
     ap.add_argument("--redo-clip", type=int, default=0)
     ap.add_argument("--layers-only", action="store_true")
+    ap.add_argument("--redo-music", action="store_true", help="배경 음악을 새로 만든다")
     a = ap.parse_args()
     spec_path = pathlib.Path(a.spec).resolve()
     spec = json.loads(spec_path.read_text())
@@ -196,6 +197,10 @@ def main():
     if spec.get("publish_on"):
         meta["publish_on"] = spec["publish_on"]
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    # 배경 음악(Lyria로 만든 곡을 영상에 넣음; spec "music" 으로 분위기 지정, music.mp3 는 다시 쓰임)
+    sys.path.insert(0, str(HERE))
+    import add_music
+    add_music.apply(spec_path, redo=a.redo_music)
     print("ok", video, log)
 
 
