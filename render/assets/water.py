@@ -56,7 +56,9 @@ for i,(off,hf) in enumerate([(120,False),(480,False),(300,False),(600,False),(20
     # day54~60 (EP160~180): 같은 76px 간격으로 이어 붙임 — 좌우 뒤집기 없음
     (3788,False),(3864,False),(3940,False),(4016,False),(4092,False),(4168,False),(4244,False),
     # day61~67 (EP181~201): 같은 76px 간격으로 이어 붙임 — 좌우 뒤집기 없음
-    (4320,False),(4396,False),(4472,False),(4548,False),(4624,False),(4700,False),(4776,False)]):
+    (4320,False),(4396,False),(4472,False),(4548,False),(4624,False),(4700,False),(4776,False),
+    # day68~74 (EP202~222): 같은 76px 간격으로 이어 붙임 — 좌우 뒤집기 없음
+    (4852,False),(4928,False),(5004,False),(5080,False),(5156,False),(5232,False),(5308,False)]):
     dst=__import__('os').path.join(__import__('os').path.dirname(__file__),f'strips/day{i+1}.png')
     if os.path.exists(dst): continue   # 이미 게시한 줄의 띠는 그대로 둔다
     s=strip(off,hf)
