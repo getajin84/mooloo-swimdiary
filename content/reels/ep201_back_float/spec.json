@@ -6,17 +6,17 @@
  "title_light": false,
  "scenes": [
   {
-   "image": "Indoor swimming pool, middle of a long lane far from the walls: Mooloo stops swimming, exhausted, panting with her mouth open, arms heavy, sweat and water drops on her face, looking at the far wall. Seen from slightly above, clear turquoise water with sparkling light ripples on the pool floor, lane ropes.",
-   "motion": "She pants heavily and her arms move weakly; the far wall seems distant. Static camera.",
+   "image": "Indoor swimming pool, middle of a wide lane: Mooloo has stopped swimming, exhausted, panting with her mouth open, water at her chest, arms hanging loosely in the water close to her body, looking off toward the far wall. All lane ropes run parallel toward the far wall in perspective; no rope crosses another rope and none touches her.",
+   "motion": "She pants, shoulders rising and falling, blinks tiredly; small ripples around her. Her arms stay under water close to her body. The lane ropes stay exactly where they are. Static camera.",
    "empty_top": 42
   },
   {
-   "image": "Comic moment in the pool: Mooloo, exhausted, puffs her cheeks and droops dramatically with swirly tired eyes behind her goggles, struggling to keep her head up, small splashes. Seen from slightly above, clear turquoise water with sparkling light ripples on the pool floor, lane ropes.",
+   "image": "Comic moment in the pool: Mooloo, exhausted, puffs her cheeks with swirly tired eyes behind her glasses, struggling to keep her head up, small splashes. Open clear turquoise water with sparkling light ripples all around her, no lane ropes in the picture. Arms under water are bare skin.",
    "motion": "She sighs with puffed cheeks and paddles weakly with comic tired eyes. Static camera.",
    "text": "숨이 턱까지|차올라요 😵"
   },
   {
-   "image": "Swimming pool seen from directly above: Mooloo floats calmly on her back like a starfish, arms and legs spread wide, face up out of the water, eyes gently closed, relaxed smile, sparkling light ripples around her. Seen from slightly above, clear turquoise water with sparkling light ripples on the pool floor, lane ropes.",
+   "image": "Swimming pool seen from directly above: Mooloo floats calmly on her back like a starfish, arms and legs spread wide, face up out of the water, eyes gently closed, relaxed smile. Open clear turquoise water with sparkling light ripples and a dark lane line on the floor, no lane ropes in the picture.",
    "motion": "She floats peacefully, chest rising and falling with slow breaths; gentle ripples spread. Gentle slow camera push-in.",
    "text": "등으로 누워 떠서|천천히 숨 고르기",
    "empty_top": 30
