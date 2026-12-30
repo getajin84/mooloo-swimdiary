@@ -12,21 +12,45 @@
   },
   {
    "from": 1,
-   "text": "처음부터|전속력으로 출발!"
+   "text": "처음부터|전속력으로 출발!",
+   "focus": [
+    0.46,
+    0.48
+   ]
+  },
+  {
+   "image": "Underwater side view inside a bright indoor pool: Mooloo swims fast from left to right just below the surface in a frantic sprint, her whole body seen from the side, body horizontal, one arm reaching forward and the other arm pulling back, legs kicking hard straight behind her, a storm of white bubbles trailing around her arms and feet, cheeks puffed, wide determined eyes. Her clear swim goggles cover both eyes. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Exactly two arms and two legs, natural anatomy. The water surface glitters above, clear turquoise water, pale pool floor. No lane ropes, no ladder, no handrail, no floating objects, nobody else, no text.",
+   "text": "=",
+   "move": "left",
+   "empty_top": 38
   },
   {
    "image": "Comic moment in the same bright indoor pool, seen from the pool deck: Mooloo stands in chest-deep water at the pool edge, both arms folded flat on the pale tiled deck in front of her, chin resting on her folded arms, completely out of breath, dizzy exhausted face, flushed cheeks, mouth open. Her swim goggles are pushed up on her forehead over the cap. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Exactly two arms and two hands. Plain clean pale wall behind. No ladder, no handrail, no lane ropes, no floating objects, nobody else.",
    "motion": "She pants. Static camera.",
-   "text": "금방|숨이 차 버려요"
+   "text": "금방|숨이 차 버려요",
+   "move": "push"
+  },
+  {
+   "image": "Bright indoor pool, front view: Mooloo stands upright in calm chest-deep turquoise water, relaxed, eyes gently closed, taking a slow deep breath with one hand resting on her chest, a soft peaceful smile; the other arm is hidden under the water. Her clear swim goggles are pushed up on her forehead over the cap. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Natural anatomy. Soft sunlight from large windows, plain pale wall behind. No lane ropes, no ladder, no handrail, no floating objects, nobody else, no text.",
+   "text": "첫 100m는 몸 풀듯|천천히",
+   "move": "pull",
+   "empty_top": 38
   },
   {
    "image": "Same bright indoor pool, clear turquoise water with gentle ripples, seen from the front at a slightly high angle. Mooloo swims a slow, relaxed breaststroke glide straight toward the viewer, head above the water with a calm happy smile, both arms extended forward together just under the surface, body level behind her, almost no splash. She wears a lavender purple swim cap and clear swim goggles, no eyeglasses, teal-and-lavender one-piece swimsuit over her eyes. Exactly two arms. No lane ropes, no floating objects, nobody else.",
    "motion": "She glides calmly. Gentle slow camera push-in.",
-   "text": "첫 100m는 몸 풀듯|천천히"
+   "text": "=",
+   "move": "up"
   },
   {
-   "from": 4,
-   "text": "몸이 풀리면|조금씩 속도 올리기"
+   "image": "High bird's-eye view straight down onto a bright turquoise pool: Mooloo swims smooth, confident freestyle from the bottom of the picture toward the top, seen from directly above and behind, her back and purple cap visible, face down in the water and not visible, body long and straight, one arm extended forward and the other arm along her side, legs together with a small neat kick splash, long elegant ripples trailing behind. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit. Exactly two arms and two legs, natural anatomy. Sparkling light patterns on the pool floor. No lane ropes, no ladder, no handrail, no floating objects, nobody else, no text.",
+   "text": "몸이 풀리면|조금씩 속도 올리기",
+   "move": "pull",
+   "empty_top": 38
+  },
+  {
+   "from": 6,
+   "text": "="
   }
  ],
  "music": "Cheerful bubbly instrumental: energetic fast start with snappy claps and pizzicato, a short comic slow-down, then a relaxed flowing groove with ukulele, glockenspiel and bubble-pop synth plucks, 116 BPM",
