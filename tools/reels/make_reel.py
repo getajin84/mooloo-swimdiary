@@ -1,4 +1,4 @@
-"""수영 팁 릴스(9:16, 20초 = 3초 + 3.5초 x 4장면 + 끝카드 3초)를 spec.json 하나로 만든다.
+"""수영 팁 릴스(9:16, 20초 = 3초 + 2초 x 7컷 + 끝카드 3초)를 spec.json 하나로 만든다.
 
   python3 tools/reels/make_reel.py content/reels/<이름>/spec.json [--redo 2] [--layers-only]
 
@@ -7,9 +7,12 @@ spec.json 예시는 tools/reels/spec_example.json. 결과는 spec 옆에 video.m
   --redo N       N번 장면만 그림·영상을 다시 만든다(결과가 이상할 때 1번만).
   --redo-clip N  N번 장면의 영상만 다시 만든다(그림은 그대로).
   --layers-only  글씨·끝카드·합치기만 다시 한다(무료).
-장면은 5개(2026-12-30 사용자: 20초로). 그중 2개는 "from": N 으로 N번 그림을 가까이 당겨 다시 써서(무료)
-AI 그림은 예전 12초 때와 같은 3장이다. 가까이 당긴 장면은 "zoom"(기본 1.4)과 "focus": [x, y](기본 [0.5, 0.48],
-그림에서 화면 가운데로 올 지점 0~1)로 맞춘다. 옛 3장면 spec 은 그대로 12초로 만들어진다.
+컷은 8개(2026-12-30 사용자: 20초인데 컷이 적어 지루함 → 서로 다른 컷을 3개 더). 새 그림 6장 + 가까이 당긴 컷 2개.
+  "from": N   N번 그림을 가까이 당겨 다시 쓴다(무료). "zoom"(기본 1.4), "focus": [x, y](기본 [0.5, 0.48], 화면 가운데로 올 지점 0~1)
+  "text": "=" 앞 컷의 문구를 그대로 이어서 보여 준다(2초는 읽기 짧으므로 문구 하나를 두 컷에 걸친다)
+  "move"      그림이 움직이는 방향 push|pull|left|right|up|down (없으면 컷마다 돌아가며)
+  "cut"       이 컷으로 넘어올 때 전환: ffmpeg xfade 이름 또는 "cut"(바로 넘김). 없으면 자동
+옛 3장면(12초)·5장면(20초) spec 도 그대로 만들어진다.
 비용 절약(2026-12-21 사용자: 추가 결제 없이): 영상 AI는 기본으로 1번 장면(제목 장면)만 쓰고, 나머지는 그림을
 천천히 확대한 정지 클립으로 만든다. spec "video_scenes": [1,2,3] 이면 전부 영상. 한도 초과(429)면 자동으로 정지 클립.
 
@@ -28,8 +31,9 @@ IMG_MODEL = os.environ.get("REEL_IMAGE_MODEL", "gemini-3.1-flash-image")
 VID_MODEL = os.environ.get("REEL_VIDEO_MODEL", "gemini-omni-1.1-flash")
 STYLE = ("Semi-realistic Japanese anime illustration style, soft cel shading, delicate line art, "
          "bright clean colors, high detail, 9:16 vertical. No text, no letters, no logos, no watermark.")
-CHAR = ("Kim Mooloo: a Korean woman in her late 20s, short black bob hair, round thin-rimmed glasses "
-        "(clear swim goggles instead when swimming), warm friendly face; at the pool a lavender purple silicone "
+CHAR = ("Kim Mooloo: a Korean woman in her late 20s, short black bob hair, warm friendly face; round "
+        "thin-rimmed eyeglasses ONLY in everyday clothes away from the pool. Whenever she wears a swim cap or swim goggles "
+        "(on her eyes or pushed up on the cap) she has NO eyeglasses at all; at the pool a lavender purple silicone "
         "swim cap and a teal-and-lavender one-piece swimsuit.")
 FRIEND = ("Yoonseul: Mooloo's stylish friend, long brown ponytail, goggles pushed up on her head, "
           "pink-and-mint one-piece swimsuit.")
@@ -97,19 +101,29 @@ def gen_clip(img, prompt, out, seconds=3):
     raise RuntimeError("영상이 안 왔습니다: status=" + str(r.get("status")))
 
 
-def still_clip(img, out, seconds=3, zoom=1.0, focus=(0.5, 0.5)):
-    """영상 AI 대신 그림을 천천히 확대한 클립(무료). zoom > 1 이면 focus 지점을 가까이 당겨 시작한다."""
+T = 0.3  # 컷 전환 길이(초)
+MOVES = ["push", "left", "pull", "up", "right"]
+CUTS = ["slideleft", "slideup", "slideright", "slidedown"]
+
+
+def still_clip(img, out, seconds=3, zoom=1.0, focus=(0.5, 0.5), move="push"):
+    """영상 AI 대신 그림을 천천히 움직인 클립(무료). zoom > 1 이면 focus 지점을 가까이 당겨 시작한다."""
     f = round(seconds * 30)
     fx, fy = focus
+    p = f"(on/{f})"
+    z = {"push": f"{zoom}+0.08*{p}", "pull": f"{zoom + 0.08}-0.08*{p}"}.get(move, f"{zoom + 0.1}")
+    d = {"left": (f"(0.045-0.09*{p})", "0"), "right": (f"(0.09*{p}-0.045)", "0"),
+         "up": ("0", f"(0.045-0.09*{p})"), "down": ("0", f"(0.09*{p}-0.045)")}.get(move, ("0", "0"))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(img), "-vf",
-                    f"scale=2160:3840,zoompan=z='{zoom}+0.05*on/{f}':d={f}:x='iw*{fx}-iw/zoom/2':y='ih*{fy}-ih/zoom/2':s=1080x1920:fps=30,format=yuv420p",
-                    "-frames:v", str(f), "-c:v", "libx264", "-crf", "18", str(out)], check=True)
+                    f"scale=3240:5760,zoompan=z='{z}':d={f}:x='iw*({fx}+{d[0]})-iw/zoom/2':y='ih*({fy}+{d[1]})-ih/zoom/2'"
+                    f":s=1080x1920:fps=30,format=yuv420p",
+                    "-frames:v", str(f), "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", str(out)], check=True)
 
 
 def scene_prompt(sc):
     who = CHAR + (" " + FRIEND if sc.get("with_friend") else "")
     top = sc.get("empty_top", 35)
-    return (f"Attached image is the character and STYLE reference for Kim Mooloo: keep her face, hair, glasses and "
+    return (f"Attached image is the character and STYLE reference for Kim Mooloo: keep her face, hair and "
             f"rendering style consistent. Do not copy its pose or background, and do not copy any text.\n\n"
             f"{sc['image']}\n\nCharacters: {who}\n"
             f"Composition: the top {top}% of the frame is plain background only (sky, water or wall, no objects, "
@@ -136,9 +150,9 @@ def main():
     work = ROOT / "work" / "reels" / out_dir.name
     work.mkdir(parents=True, exist_ok=True)
     scenes = spec["scenes"]
-    assert len(scenes) in (3, 5), "장면은 5개(20초) 또는 옛 형식 3개(12초)"
-    # 장면 길이: 1번 3초(영상 AI 길이), 나머지 3.5초 → 끝카드 3초까지 20초
-    secs = [3.0] + [3.5] * 4 if len(scenes) == 5 else [3.0] * 3
+    # 컷 길이: 1번 3초(영상 AI 길이), 8컷이면 나머지 2초씩 → 끝카드 3초까지 20초
+    secs = {8: [3.0] + [2.0] * 7, 5: [3.0] + [3.5] * 4, 3: [3.0] * 3}.get(len(scenes))
+    assert secs, "컷은 8개(20초). 옛 형식은 5개(20초)·3개(12초)"
     for i, sc in enumerate(scenes, 1):
         if sc.get("from"):
             assert 1 <= sc["from"] < i and not scenes[sc["from"] - 1].get("from"), f"장면 {i}: from 은 앞쪽의 새 그림 장면 번호"
@@ -164,11 +178,11 @@ def main():
             gen_image(scene_prompt(sc), img, [REF])
         if not clip.exists():
             if src:
-                still_clip(img, clip, secs[i - 1], sc.get("zoom", 1.4), sc.get("focus", [0.5, 0.48]))
+                still_clip(img, clip, secs[i - 1] + T, sc.get("zoom", 1.4), sc.get("focus", [0.5, 0.48]), sc.get("move", "push"))
                 log.append({"scene": i, "video": f"close-up of {src}"})
                 continue
             if i not in video_scenes:
-                still_clip(img, clip, secs[i - 1])
+                still_clip(img, clip, secs[i - 1] + T, move=sc.get("move", MOVES[i % len(MOVES)]))
                 log.append({"scene": i, "video": "still"})
                 continue
             print(f"장면 {i} 영상 생성…", flush=True)
@@ -179,38 +193,56 @@ def main():
                 if "429" not in str(e) and "RESOURCE_EXHAUSTED" not in str(e) and "quota" not in str(e).lower():
                     raise
                 print(f"  ! 영상 한도 초과 → 장면 {i}는 정지 그림 확대로 대신: {str(e)[:160]}")
-                still_clip(img, clip, secs[i - 1])
+                still_clip(img, clip, secs[i - 1] + T, move=sc.get("move", MOVES[i % len(MOVES)]))
                 log.append({"scene": i, "video": "still (quota)"})
     # 글씨 레이어 + 끝카드
     layers = {"title": spec["title"], "subtitle": spec.get("subtitle", ""), "title_light": spec.get("title_light", False),
-              "captions": [sc.get("text", "") for sc in scenes], "out": str(work)}
+              "captions": ["" if sc.get("text") == "=" else sc.get("text", "") for sc in scenes], "out": str(work)}
     (work / "layers.json").write_text(json.dumps(layers, ensure_ascii=False))
     subprocess.run(["node", str(HERE / "tip_layers.js"), str(work / "layers.json")], check=True, cwd=ROOT)
     # 합치기
     n, total = len(scenes), sum(secs) + 3
+    starts = [sum(secs[:i]) for i in range(n + 1)]  # 각 컷과 끝카드의 시작 시각
     norm = lambda d: ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,format=yuv420p,"
-                      f"tpad=stop_mode=clone:stop_duration=1,trim=duration={d},setpts=PTS-STARTPTS")
+                      f"tpad=stop_mode=clone:stop_duration=1,trim=duration={d},setpts=PTS-STARTPTS,settb=1/30")
     ins, fc = [], []
     for i in range(1, n + 1):
         ins += ["-i", str(work / f"c{i}.mp4")]
     ins += ["-i", str(work / "end.mp4")]
+    for i in range(n + 1):
+        fc.append(f"[{i}:v]{norm((secs + [3])[i] + (T if i < n else 0))}[a{i}]")
+    # 문구: 전환 효과에 같이 밀리지 않게, 이어 붙인 화면 위에 따로 얹는다. "=" 이면 앞 문구가 이어진다.
+    groups = []
+    for i, sc in enumerate(scenes):
+        if i and sc.get("text") == "=":
+            groups[-1][1] = starts[i + 1]
+        else:
+            groups.append([starts[i], starts[i + 1], i + 1])
+    prev = "a0"
     for i in range(1, n + 1):
-        ins += ["-loop", "1", "-framerate", "30", "-t", str(secs[i - 1]), "-i", str(work / f"t{i}.png")]
+        sc = scenes[i] if i < n else {}
+        auto = "cut" if sc.get("from") == i else "slideup" if i == n else CUTS[i % len(CUTS)]
+        kind = sc.get("cut", auto)
+        kind, d = ("fade", 1 / 30) if kind == "cut" else (kind, T)
+        fc.append(f"[{prev}][a{i}]xfade=transition={kind}:duration={d:.4f}:offset={starts[i]}[x{i}]")
+        prev = f"x{i}"
+    for k, (t0, t1, idx) in enumerate(groups):
+        ins += ["-loop", "1", "-framerate", "30", "-t", f"{t1 - t0}", "-i", str(work / f"t{idx}.png")]
+        fade = "" if k == 0 else ",fade=in:st=0:d=0.25:alpha=1"
+        fc.append(f"[{n + 1 + k}:v]format=rgba{fade},setpts=PTS+{t0}/TB[t{k}];"
+                  f"[{prev}][t{k}]overlay=0:0:eof_action=pass:enable='between(t,{t0},{t1 - 0.02})'[o{k}]")
+        prev = f"o{k}"
     ins += ["-f", "lavfi", "-t", str(total), "-i", "anullsrc=r=44100:cl=stereo"]
-    for i in range(n):
-        fade = "" if i == 0 else ",fade=in:st=0.2:d=0.4:alpha=1"
-        fc.append(f"[{i}:v]{norm(secs[i])}[a{i}];[{n + 1 + i}:v]format=rgba{fade}[t{i}];[a{i}][t{i}]overlay=0:0:shortest=1[v{i}]")
-    fc.append(f"[{n}:v]{norm(3)}[v{n}];" + "".join(f"[v{i}]" for i in range(n + 1)) + f"concat=n={n + 1}:v=1:a=0[v]")
     video = out_dir / "video.mp4"
-    subprocess.run(["ffmpeg", "-v", "error", "-y"] + ins + ["-filter_complex", ";".join(fc), "-map", "[v]", "-map", f"{2 * n + 1}:a",
+    subprocess.run(["ffmpeg", "-v", "error", "-y"] + ins + ["-filter_complex", ";".join(fc), "-map", f"[{prev}]", "-map", f"{n + 1 + len(groups)}:a",
                     "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac",
-                    "-shortest", "-movflags", "+faststart", str(video)], check=True)
+                    "-t", str(total), "-movflags", "+faststart", str(video)], check=True)
     # 미리보기: 각 구간 가운데 프레임 + 3:4 격자 선
     shots = []
     for k, t in enumerate([sum(secs[:i]) + d / 2 for i, d in enumerate(secs + [3])]):
         p = work / f"p{k}.jpg"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", str(video), "-frames:v", "1", "-vf",
-                        "drawbox=y=240:w=iw:h=1440:color=red@0.8:t=5,scale=270:-1", str(p)], check=True)
+                        "drawbox=y=240:w=iw:h=1440:color=red@0.8:t=5,scale=216:-1", str(p)], check=True)
         shots += ["-i", str(p)]
     subprocess.run(["ffmpeg", "-v", "error", "-y"] + shots + ["-filter_complex", f"hstack={n + 1}", str(out_dir / "preview.jpg")], check=True)
     meta = {"name": out_dir.name, "caption": spec["caption"], "share_to_feed": False, "approved": False}
