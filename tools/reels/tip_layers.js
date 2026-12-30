@@ -1,6 +1,6 @@
 // make_reel.py 가 부르는 글씨 레이어·끝카드 렌더러.
 //   node tools/reels/tip_layers.js <layers.json>
-//   → t1.png(제목+부제), t2.png·t3.png(장면 문구, 없으면 투명), end.mp4(3초 로고·App Store 끝카드)
+//   → t1.png(제목+부제), t2.png~t5.png(장면 문구, 없으면 투명), end.mp4(3초 로고·App Store 끝카드)
 // 글씨는 1080x1920 기준 y 240~1680(프로필 3:4 격자 안전 영역) 안에 둔다.
 // 글꼴은 render/node_modules(pretendard). 브라우저 경로가 안 맞으면 PW_CHROMIUM 환경 변수로 지정.
 const path = require('path');
@@ -59,8 +59,7 @@ ${bubbles}
   };
   const caps = L.captions || [];
   await shot(t1, 't1.png', true);
-  await shot(cap(caps[1]), 't2.png', true);
-  await shot(cap(caps[2]), 't3.png', true);
+  for (let i = 1; i < caps.length; i++) await shot(cap(caps[i]), `t${i + 1}.png`, true);
   if (!fs.existsSync(path.join(out, 'end.mp4'))) {
     await shot(end, null);
     await p.evaluate(() => document.getAnimations().forEach((a) => a.pause()));

@@ -1,4 +1,4 @@
-"""수영 팁 릴스(9:16, 12초 = 3초 x 3장면 + 끝카드 3초)를 spec.json 하나로 만든다.
+"""수영 팁 릴스(9:16, 20초 = 3초 + 3.5초 x 4장면 + 끝카드 3초)를 spec.json 하나로 만든다.
 
   python3 tools/reels/make_reel.py content/reels/<이름>/spec.json [--redo 2] [--layers-only]
 
@@ -7,6 +7,9 @@ spec.json 예시는 tools/reels/spec_example.json. 결과는 spec 옆에 video.m
   --redo N       N번 장면만 그림·영상을 다시 만든다(결과가 이상할 때 1번만).
   --redo-clip N  N번 장면의 영상만 다시 만든다(그림은 그대로).
   --layers-only  글씨·끝카드·합치기만 다시 한다(무료).
+장면은 5개(2026-12-30 사용자: 20초로). 그중 2개는 "from": N 으로 N번 그림을 가까이 당겨 다시 써서(무료)
+AI 그림은 예전 12초 때와 같은 3장이다. 가까이 당긴 장면은 "zoom"(기본 1.4)과 "focus": [x, y](기본 [0.5, 0.48],
+그림에서 화면 가운데로 올 지점 0~1)로 맞춘다. 옛 3장면 spec 은 그대로 12초로 만들어진다.
 비용 절약(2026-12-21 사용자: 추가 결제 없이): 영상 AI는 기본으로 1번 장면(제목 장면)만 쓰고, 나머지는 그림을
 천천히 확대한 정지 클립으로 만든다. spec "video_scenes": [1,2,3] 이면 전부 영상. 한도 초과(429)면 자동으로 정지 클립.
 
@@ -16,7 +19,7 @@ spec.json 예시는 tools/reels/spec_example.json. 결과는 spec 옆에 video.m
 배치 규칙(프로필 격자 3:4 안전 영역): 1080x1920 기준 y 240~1680 안에 글씨와 핵심 그림을 둔다.
 영상 AI는 상상풍선 같은 요소를 옮겨 버리므로, 위치가 중요한 글씨는 전부 PNG 레이어로 얹는다.
 """
-import argparse, base64, json, os, pathlib, subprocess, sys, urllib.request, urllib.error
+import argparse, base64, json, math, os, pathlib, subprocess, sys, urllib.request, urllib.error
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HERE = pathlib.Path(__file__).resolve().parent
@@ -94,11 +97,12 @@ def gen_clip(img, prompt, out, seconds=3):
     raise RuntimeError("영상이 안 왔습니다: status=" + str(r.get("status")))
 
 
-def still_clip(img, out, seconds=3):
-    """영상 AI 대신 그림을 천천히 확대한 3초 클립(무료)."""
-    f = seconds * 30
+def still_clip(img, out, seconds=3, zoom=1.0, focus=(0.5, 0.5)):
+    """영상 AI 대신 그림을 천천히 확대한 클립(무료). zoom > 1 이면 focus 지점을 가까이 당겨 시작한다."""
+    f = round(seconds * 30)
+    fx, fy = focus
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(img), "-vf",
-                    f"scale=2160:3840,zoompan=z='1+0.05*on/{f}':d={f}:x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':s=1080x1920:fps=30,format=yuv420p",
+                    f"scale=2160:3840,zoompan=z='{zoom}+0.05*on/{f}':d={f}:x='iw*{fx}-iw/zoom/2':y='ih*{fy}-ih/zoom/2':s=1080x1920:fps=30,format=yuv420p",
                     "-frames:v", str(f), "-c:v", "libx264", "-crf", "18", str(out)], check=True)
 
 
@@ -132,13 +136,23 @@ def main():
     work = ROOT / "work" / "reels" / out_dir.name
     work.mkdir(parents=True, exist_ok=True)
     scenes = spec["scenes"]
-    assert len(scenes) == 3, "장면은 3개"
+    assert len(scenes) in (3, 5), "장면은 5개(20초) 또는 옛 형식 3개(12초)"
+    # 장면 길이: 1번 3초(영상 AI 길이), 나머지 3.5초 → 끝카드 3초까지 20초
+    secs = [3.0] + [3.5] * 4 if len(scenes) == 5 else [3.0] * 3
+    for i, sc in enumerate(scenes, 1):
+        if sc.get("from"):
+            assert 1 <= sc["from"] < i and not scenes[sc["from"] - 1].get("from"), f"장면 {i}: from 은 앞쪽의 새 그림 장면 번호"
     log = []
     # 영상 AI를 쓸 장면(비용 절약): spec "video_scenes" 또는 환경 변수 REEL_VIDEO_SCENES="1" (기본: 1번 장면만)
     vs = os.environ.get("REEL_VIDEO_SCENES") or ",".join(map(str, spec.get("video_scenes", [1])))
     video_scenes = {int(x) for x in vs.split(",") if x.strip()}
     for i, sc in enumerate(scenes, 1):
-        img, clip = work / f"s{i}.png", work / f"c{i}.mp4"
+        src = sc.get("from")
+        img, clip = work / f"s{src or i}.png", work / f"c{i}.mp4"
+        if src and a.redo == src:  # 원본 그림이 바뀌면 가까이 당긴 장면도 다시
+            clip.unlink(missing_ok=True)
+        if a.redo == i and src:
+            sys.exit(f"장면 {i}는 {src}번 그림을 다시 쓰는 장면입니다. --redo {src} 또는 --redo-clip {i}")
         if a.redo == i:
             img.unlink(missing_ok=True); clip.unlink(missing_ok=True)
         if a.redo_clip == i:
@@ -149,19 +163,23 @@ def main():
             print(f"장면 {i} 그림 생성…", flush=True)
             gen_image(scene_prompt(sc), img, [REF])
         if not clip.exists():
+            if src:
+                still_clip(img, clip, secs[i - 1], sc.get("zoom", 1.4), sc.get("focus", [0.5, 0.48]))
+                log.append({"scene": i, "video": f"close-up of {src}"})
+                continue
             if i not in video_scenes:
-                still_clip(img, clip)
+                still_clip(img, clip, secs[i - 1])
                 log.append({"scene": i, "video": "still"})
                 continue
             print(f"장면 {i} 영상 생성…", flush=True)
             try:
-                tok = gen_clip(img, motion_prompt(sc), clip)
+                tok = gen_clip(img, motion_prompt(sc), clip, math.ceil(secs[i - 1]))
                 log.append({"scene": i, "video_tokens": tok})
             except RuntimeError as e:
                 if "429" not in str(e) and "RESOURCE_EXHAUSTED" not in str(e) and "quota" not in str(e).lower():
                     raise
                 print(f"  ! 영상 한도 초과 → 장면 {i}는 정지 그림 확대로 대신: {str(e)[:160]}")
-                still_clip(img, clip)
+                still_clip(img, clip, secs[i - 1])
                 log.append({"scene": i, "video": "still (quota)"})
     # 글씨 레이어 + 끝카드
     layers = {"title": spec["title"], "subtitle": spec.get("subtitle", ""), "title_light": spec.get("title_light", False),
@@ -169,30 +187,32 @@ def main():
     (work / "layers.json").write_text(json.dumps(layers, ensure_ascii=False))
     subprocess.run(["node", str(HERE / "tip_layers.js"), str(work / "layers.json")], check=True, cwd=ROOT)
     # 합치기
-    N = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,format=yuv420p,trim=duration=3,setpts=PTS-STARTPTS"
+    n, total = len(scenes), sum(secs) + 3
+    norm = lambda d: ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1,format=yuv420p,"
+                      f"tpad=stop_mode=clone:stop_duration=1,trim=duration={d},setpts=PTS-STARTPTS")
     ins, fc = [], []
-    for i in range(1, 4):
+    for i in range(1, n + 1):
         ins += ["-i", str(work / f"c{i}.mp4")]
     ins += ["-i", str(work / "end.mp4")]
-    for i in range(1, 4):
-        ins += ["-loop", "1", "-t", "3", "-i", str(work / f"t{i}.png")]
-    ins += ["-f", "lavfi", "-t", "12", "-i", "anullsrc=r=44100:cl=stereo"]
-    for i in range(3):
+    for i in range(1, n + 1):
+        ins += ["-loop", "1", "-framerate", "30", "-t", str(secs[i - 1]), "-i", str(work / f"t{i}.png")]
+    ins += ["-f", "lavfi", "-t", str(total), "-i", "anullsrc=r=44100:cl=stereo"]
+    for i in range(n):
         fade = "" if i == 0 else ",fade=in:st=0.2:d=0.4:alpha=1"
-        fc.append(f"[{i}:v]{N}[a{i}];[{4 + i}:v]format=rgba{fade}[t{i}];[a{i}][t{i}]overlay=0:0:shortest=1[v{i}]")
-    fc.append(f"[3:v]{N}[v3];[v0][v1][v2][v3]concat=n=4:v=1:a=0[v]")
+        fc.append(f"[{i}:v]{norm(secs[i])}[a{i}];[{n + 1 + i}:v]format=rgba{fade}[t{i}];[a{i}][t{i}]overlay=0:0:shortest=1[v{i}]")
+    fc.append(f"[{n}:v]{norm(3)}[v{n}];" + "".join(f"[v{i}]" for i in range(n + 1)) + f"concat=n={n + 1}:v=1:a=0[v]")
     video = out_dir / "video.mp4"
-    subprocess.run(["ffmpeg", "-v", "error", "-y"] + ins + ["-filter_complex", ";".join(fc), "-map", "[v]", "-map", "7:a",
+    subprocess.run(["ffmpeg", "-v", "error", "-y"] + ins + ["-filter_complex", ";".join(fc), "-map", "[v]", "-map", f"{2 * n + 1}:a",
                     "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac",
                     "-shortest", "-movflags", "+faststart", str(video)], check=True)
     # 미리보기: 각 구간 가운데 프레임 + 3:4 격자 선
     shots = []
-    for k, t in enumerate([1.5, 4.5, 7.5, 10.5]):
+    for k, t in enumerate([sum(secs[:i]) + d / 2 for i, d in enumerate(secs + [3])]):
         p = work / f"p{k}.jpg"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", str(video), "-frames:v", "1", "-vf",
                         "drawbox=y=240:w=iw:h=1440:color=red@0.8:t=5,scale=270:-1", str(p)], check=True)
         shots += ["-i", str(p)]
-    subprocess.run(["ffmpeg", "-v", "error", "-y"] + shots + ["-filter_complex", "hstack=4", str(out_dir / "preview.jpg")], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y"] + shots + ["-filter_complex", f"hstack={n + 1}", str(out_dir / "preview.jpg")], check=True)
     meta = {"name": out_dir.name, "caption": spec["caption"], "share_to_feed": False, "approved": False}
     if spec.get("publish_on"):
         meta["publish_on"] = spec["publish_on"]
