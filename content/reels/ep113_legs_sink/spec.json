@@ -1,0 +1,181 @@
+{
+ "ep": 113,
+ "format": "fix",
+ "title": "다리가 자꾸|가라앉아요?",
+ "badge": "고개를 들고 헤엄치면",
+ "wrong": "s1.png",
+ "right": "s3.png",
+ "scenes": [
+  {
+   "kind": "clip",
+   "clip": "c1.mp4",
+   "title": true,
+   "ok": false,
+   "sec": 2.4,
+   "zoom": [
+    1,
+    1.03
+   ],
+   "origin": [
+    50,
+    58
+   ]
+  },
+  {
+   "kind": "mark",
+   "img": "wrong",
+   "in": "slideup",
+   "ok": false,
+   "text": "고개를|번쩍 들면",
+   "sec": 1.5,
+   "zoom": [
+    1.55,
+    1.65
+   ],
+   "origin": [
+    92,
+    40
+   ],
+   "arrows": [
+    [
+     925,
+     880,
+     925,
+     760
+    ]
+   ]
+  },
+  {
+   "kind": "clip",
+   "clip": "c1.mp4",
+   "from": 0.9,
+   "in": "slidedown",
+   "ok": false,
+   "text": "다리는 아래로|쑥 내려가요",
+   "sec": 1.6,
+   "zoom": [
+    1.45,
+    1.52
+   ],
+   "origin": [
+    0,
+    76
+   ],
+   "arrows": [
+    [
+     470,
+     1290,
+     470,
+     1420
+    ]
+   ]
+  },
+  {
+   "kind": "mark",
+   "img": "s4.png",
+   "in": "circleopen",
+   "ok": false,
+   "text": "세게 차도|소용없어요",
+   "sec": 1.6,
+   "zoom": [
+    1,
+    1.12
+   ],
+   "origin": [
+    50,
+    62
+   ]
+  },
+  {
+   "kind": "mark",
+   "img": "right",
+   "in": "wiperight",
+   "ok": true,
+   "text": "시선은|수영장 바닥으로",
+   "sec": 2.1,
+   "zoom": [
+    1.05,
+    1.1
+   ],
+   "origin": [
+    76,
+    56
+   ],
+   "gaze": [
+    815,
+    1090,
+    815,
+    1470
+   ]
+  },
+  {
+   "kind": "mark",
+   "img": "s5.png",
+   "in": "slideup",
+   "ok": true,
+   "light": true,
+   "text": "바닥 선이|보이면 좋아요",
+   "sec": 1.7,
+   "zoom": [
+    1.55,
+    1.7
+   ],
+   "origin": [
+    50,
+    100
+   ]
+  },
+  {
+   "kind": "mark",
+   "img": "right",
+   "in": "slideleft",
+   "ok": true,
+   "text": "가슴은 살짝|물속으로 누르기",
+   "sec": 1.9,
+   "zoom": [
+    1.4,
+    1.48
+   ],
+   "origin": [
+    68,
+    56
+   ],
+   "arrows": [
+    [
+     690,
+     800,
+     690,
+     925
+    ]
+   ]
+  },
+  {
+   "kind": "clip",
+   "clip": "c3.mp4",
+   "in": "wiperight",
+   "ok": true,
+   "text": "몸이 수평에|가까워져요",
+   "sec": 2.0,
+   "zoom": [
+    1,
+    1.04
+   ],
+   "origin": [
+    50,
+    55
+   ]
+  },
+  {
+   "kind": "compare",
+   "in": "slideup",
+   "text": "다음 수영 때|이것만 기억해요",
+   "sec": 2.2,
+   "labels": [
+    "앞을 보면 가라앉아요",
+    "바닥을 보면 떠올라요"
+   ]
+  }
+ ],
+ "music": "Playful curious instrumental for a swimming tip: starts right away with bouncy pizzicato and light claps, slightly comic, then opens into a bright satisfying groove with ukulele, glockenspiel and bubble-pop synth plucks, 112 BPM",
+ "caption": "다리가 자꾸 가라앉아요? 🦵\n열심히 찰수록 아래로 내려간다면, 발보다 고개를 먼저 봐요.\n\n💧 물루 TIP · 다리가 가라앉을 때\n고개를 들면 다리가 가라앉아요. 시선은 바닥, 가슴을 살짝 물속으로 누르면 몸이 수평에 가까워져요.\n\n다음 수영 팁은 @with_mooloo 에서 매일 만나요 💧\n\n#수영팁 #수영스타그램 #수영 #수영장 #자유형 #수영자세 #수영초보 #물루의수영일기 #mooloo #물루"
+}
