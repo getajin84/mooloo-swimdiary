@@ -12,6 +12,9 @@ spec.json 예시는 tools/reels/spec_example.json. 결과는 spec 옆에 video.m
   "text": "=" 앞 컷의 문구를 그대로 이어서 보여 준다(2초는 읽기 짧으므로 문구 하나를 두 컷에 걸친다)
   "move"      그림이 움직이는 방향 push|pull|left|right|up|down (없으면 컷마다 돌아가며)
   "cut"       이 컷으로 넘어올 때 전환: ffmpeg xfade 이름 또는 "cut"(바로 넘김). 없으면 자동
+  "sec": 2.6  이 컷의 길이(초). 없으면 기본값. 전체가 20초가 되게 맞춘다
+  "marks": [{"at": [x, y], "label": "무게 중심", "dir": "down", "color": "#E4572E"}]
+              그림 위에 점·화살표·이름표를 그린다(정지 컷만, 무료). at 은 그림 속 위치 0~1, dir 은 up|down
 옛 3장면(12초)·5장면(20초) spec 도 그대로 만들어진다.
 비용 절약(2026-12-21 사용자: 추가 결제 없이): 영상 AI는 기본으로 1번 장면(제목 장면)만 쓰고, 나머지는 그림을
 천천히 확대한 정지 클립으로 만든다. spec "video_scenes": [1,2,3] 이면 전부 영상. 한도 초과(429)면 자동으로 정지 클립.
@@ -120,6 +123,27 @@ def still_clip(img, out, seconds=3, zoom=1.0, focus=(0.5, 0.5), move="push"):
                     "-frames:v", str(f), "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", str(out)], check=True)
 
 
+def draw_marks(img, marks, out):
+    """그림에 점 + 화살표 + 이름표를 그려 새 파일로 저장한다(원리 설명 컷용)."""
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.open(img).convert("RGB").resize((2160, 3840), Image.LANCZOS)
+    d = ImageDraw.Draw(im)
+    font = ImageFont.truetype(str(ROOT / "render/node_modules/pretendard/dist/public/static/Pretendard-ExtraBold.otf"), 104)
+    for m in marks:
+        x, y, col = m["at"][0] * 2160, m["at"][1] * 3840, m.get("color", "#E4572E")
+        s = -1 if m.get("dir") == "up" else 1
+        tip, neck = y + s * 330, y + s * 240
+        for w, c in ((18, "#FFFFFF"), (0, col)):  # 흰 테두리 먼저
+            d.line([(x, y), (x, neck)], fill=c, width=40 + 2 * w)
+            d.polygon([(x - 80 - 1.6 * w, neck - s * w), (x + 80 + 1.6 * w, neck - s * w), (x, tip + s * 1.6 * w)], fill=c)
+            d.ellipse([x - 62 - w, y - 62 - w, x + 62 + w, y + 62 + w], fill=c)
+        tw, cy = d.textlength(m["label"], font=font), tip + s * 120
+        cx = min(max(x + m.get("dx", 0) * 2160, tw / 2 + 120), 2160 - tw / 2 - 120)
+        d.rounded_rectangle([cx - tw / 2 - 56, cy - 82, cx + tw / 2 + 56, cy + 82], 82, fill=col, outline="#FFFFFF", width=12)
+        d.text((cx, cy), m["label"], font=font, fill="#FFFFFF", anchor="mm")
+    im.save(out)
+
+
 def scene_prompt(sc):
     who = CHAR + (" " + FRIEND if sc.get("with_friend") else "")
     top = sc.get("empty_top", 35)
@@ -153,6 +177,7 @@ def main():
     # 컷 길이: 1번 3초(영상 AI 길이), 8컷이면 나머지 2초씩 → 끝카드 3초까지 20초
     secs = {8: [3.0] + [2.0] * 7, 5: [3.0] + [3.5] * 4, 3: [3.0] * 3}.get(len(scenes))
     assert secs, "컷은 8개(20초). 옛 형식은 5개(20초)·3개(12초)"
+    secs = [float(sc.get("sec", d)) for sc, d in zip(scenes, secs)]
     for i, sc in enumerate(scenes, 1):
         if sc.get("from"):
             assert 1 <= sc["from"] < i and not scenes[sc["from"] - 1].get("from"), f"장면 {i}: from 은 앞쪽의 새 그림 장면 번호"
@@ -177,6 +202,11 @@ def main():
             print(f"장면 {i} 그림 생성…", flush=True)
             gen_image(scene_prompt(sc), img, [REF])
         if not clip.exists():
+            if sc.get("marks"):
+                assert src or i not in video_scenes, f"장면 {i}: marks 는 정지 컷에만 쓴다"
+                marked = work / f"m{i}.png"
+                draw_marks(img, sc["marks"], marked)
+                img = marked
             if src:
                 still_clip(img, clip, secs[i - 1] + T, sc.get("zoom", 1.4), sc.get("focus", [0.5, 0.48]), sc.get("move", "push"))
                 log.append({"scene": i, "video": f"close-up of {src}"})
