@@ -1,0 +1,66 @@
+{
+ "ep": 103,
+ "publish_on": "2027-01-02",
+ "title": "친구는 둥둥,|나는 꼬르륵?",
+ "subtitle": "사람마다 부력이 다른 이유",
+ "title_light": false,
+ "scenes": [
+  {
+   "image": "Split-level view of a bright indoor pool, the camera half underwater: the water surface is one single straight horizontal line across the picture at about 50% of the height. Yoonseul floats effortlessly on her back exactly at the surface on the right side, whole body horizontal, arms slightly out, eyes closed, blissful smile. Below her on the left, Mooloo is sinking underwater, upright, feet near the pale pool floor, looking up at her friend with a puzzled comic pout, cheeks puffed, a few small bubbles rising from her mouth, arms floating out to the sides. The two girls do not touch each other. Mooloo's clear swim goggles are worn DOWN, covering both eyes. Mooloo: She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Natural anatomy, exactly two arms and two legs per person. Clear turquoise water, soft light. Above the water only a plain pale wall. No floating objects. No lane ropes, no ladder, no handrail, nobody else, no text.",
+   "with_friend": true,
+   "empty_top": 42,
+   "motion": "Mooloo sinks very slowly a little lower while small bubbles rise from her mouth; Yoonseul stays still, gently bobbing on the surface. Nobody swims or turns. Static camera."
+  },
+  {
+   "from": 1,
+   "text": "수영을 못해서가|아니에요",
+   "focus": [
+    0.33,
+    0.62
+   ],
+   "zoom": 1.7
+  },
+  {
+   "image": "Underwater view looking slightly upward inside a bright indoor pool: a plain glossy yellow swim ring tube floats on the glittering surface near the middle of the picture, and Mooloo, seen from the side and below, hangs from it with both hands holding the ring, body relaxed and light, legs trailing softly, looking up at the ring with curious delighted eyes. Her clear swim goggles are worn DOWN, covering both eyes. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Natural anatomy, exactly two arms and two legs per person. Sun rays through clear turquoise water. No lane ropes, no ladder, no handrail, nobody else, no text.",
+   "text": "지방은 물보다|가벼워서 뜨고",
+   "empty_top": 38,
+   "move": "up"
+  },
+  {
+   "image": "Comic moment underwater, straight front view: Mooloo sits cross-legged on the pale tiled pool floor like a heavy stone, proudly flexing both arms in a double biceps pose with small toned muscles, a serious deadpan face with puffed cheeks, tiny bubbles rising. Her clear swim goggles are worn DOWN, covering both eyes. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Natural anatomy, exactly two arms and two legs per person. Clear turquoise water, light patterns on the floor. No lane ropes, no ladder, no handrail, nobody else, no text.",
+   "text": "근육과 뼈는|무거워 가라앉아요",
+   "empty_top": 38,
+   "move": "push"
+  },
+  {
+   "image": "Close-up portrait from the chest up, front view in a bright indoor pool: Mooloo stands in calm chest-deep turquoise water and takes a big deep breath in through her open mouth, chest lifted, shoulders slightly raised, eyes bright and wide, happy. One hand rests on her upper chest, the other arm is hidden under the water. Her clear swim goggles are pushed up on her forehead over the cap. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Plain pale wall and soft window light behind. No floating objects. No lane ropes, no ladder, no handrail, nobody else, no text.",
+   "text": "숨을 크게 마시면|누구나 더 잘 떠요",
+   "empty_top": 38,
+   "move": "pull"
+  },
+  {
+   "image": "Side view at water level in the same bright indoor pool: Mooloo floats on her back at the surface, whole body seen from the side, head on the left and feet on the right, ears in the water, face and raised chest clearly above the water, hips and legs just under the surface, arms relaxed out to the sides, surprised delighted smile as she realizes she is floating. Her clear swim goggles are pushed up on her forehead over the cap. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Natural anatomy, exactly two arms and two legs per person. Calm turquoise water with small ripples, plain pale wall behind. No floating objects. No lane ropes, no ladder, no handrail, nobody else, no text.",
+   "text": "=",
+   "empty_top": 38,
+   "move": "left"
+  },
+  {
+   "image": "High bird's-eye view straight down onto a bright turquoise pool: Mooloo on the left and Yoonseul on the right float on their backs side by side, heads toward the top of the picture, faces up, both smiling with eyes gently closed, arms relaxed and slightly out, legs long and loose. A clear gap of water between them, they do not touch. Mooloo's clear swim goggles are pushed up on her forehead over the cap. Mooloo: She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Natural anatomy, exactly two arms and two legs per person. Yoonseul wears NO swim cap: her bare long brown hair in a ponytail drifts in the water, clear goggles pushed up on her bare hair; pink-and-mint swimsuit. Only Mooloo wears a cap. Sparkling light patterns on the pool floor, soft round ripples around each of them. No floating objects. No lane ropes, no ladder, no handrail, nobody else, no text.",
+   "with_friend": true,
+   "text": "숨 크게, 힘은 쭉|나도 둥둥!",
+   "empty_top": 36,
+   "move": "pull"
+  },
+  {
+   "from": 7,
+   "text": "=",
+   "focus": [
+    0.27,
+    0.44
+   ],
+   "zoom": 1.9
+  }
+ ],
+ "music": "Playful curious instrumental for a fun science fact: bouncy pizzicato and marimba with bubble-pop synth plucks, a short comic low tuba moment, then a bright floating groove with ukulele, glockenspiel and soft claps, 112 BPM",
+ "caption": "친구는 둥둥, 나는 꼬르륵? 🫧\n같은 물인데 나만 가라앉는다면, 수영을 못해서가 아니에요.\n\n💧 물루 TIP · 사람마다 부력이 다른 이유\n지방은 물보다 가볍고 근육과 뼈는 물보다 무거워서, 몸의 비율에 따라 뜨는 정도가 달라요. 그래도 숨을 크게 들이마시면 폐 속 공기 덕분에 누구나 더 잘 떠요. 온몸에 힘을 빼고, 발 닿는 얕은 곳에서 옆 사람과 함께 연습해요.\n\n나는 둥둥파? 꼬르륵파? 댓글로 알려 주세요.\n다음 수영 팁은 @with_mooloo 에서 매일 만나요 💧\n\n#수영팁 #수영스타그램 #수영 #수영장 #부력 #물에뜨기 #수영초보 #물루의수영일기 #mooloo #물루"
+}
