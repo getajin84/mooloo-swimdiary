@@ -1,0 +1,54 @@
+{
+ "ep": 97,
+ "publish_on": "2027-01-03",
+ "title": "수영만 하면|토끼 눈 돼요?",
+ "subtitle": "따가운 눈, 이렇게 돌봐요",
+ "title_light": false,
+ "scenes": [
+  {
+   "image": "Bright indoor swimming pool, front view: Mooloo stands in chest-deep clear turquoise water, just surfaced, face wet, squeezing one eye shut and gently rubbing that eye with the back of one hand, the other eye half open, pink and watery, a comic stinging expression, small tear drop. Her other arm is hidden under the water. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. She has NO swim goggles anywhere. Natural anatomy, exactly one visible hand. Plain pale wall and soft window light behind. No lane ropes, no ladder, no handrail, no floating objects, nobody else, no text.",
+   "motion": "She blinks and gently rubs her eye with the same hand, small ripples around her. Static camera.",
+   "empty_top": 42
+  },
+  {
+   "from": 1,
+   "text": "수경 없이|들어갔더니…"
+  },
+  {
+   "image": "Underwater side view inside a bright indoor pool: Mooloo swims breaststroke from left to right just below the surface, whole body seen from the side, body horizontal, both arms stretched forward together, both legs straight together behind her, squinting her bare eyes tightly with a wobbly uncomfortable face, cheeks puffed, a few bubbles. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Her eyes are bare, NO swim goggles anywhere. Exactly two arms and two legs, natural anatomy. Water surface glitters above, pale pool floor. No lane ropes, no ladder, no handrail, no floating objects, nobody else, no text.",
+   "text": "=",
+   "move": "left",
+   "empty_top": 38
+  },
+  {
+   "image": "Comic close upper-body portrait in a clean bright changing room with plain pale tiled wall: Mooloo after swimming, a white towel wrapped around her head and tied so that its two ends stand straight up like rabbit ears, her eyes pinkish red and teary, surprised pouting face looking straight at the viewer, both hands lightly touching her own cheeks. She wears her teal-and-lavender one-piece swimsuit with a big mint towel around her shoulders. NO eyeglasses, no swim goggles, no swim cap. Exactly two hands, five fingers each. No mirror, nobody else, no text.",
+   "text": "앗, 토끼 눈!",
+   "move": "push",
+   "empty_top": 38
+  },
+  {
+   "image": "Close-up, three-quarter view at the poolside: Mooloo's head and shoulders, smiling confidently, both hands holding the sides of her clear swim goggles that are worn DOWN, covering both eyes, adjusting the fit with her fingertips. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Exactly two hands, natural fingers. Bright blurred turquoise pool behind. No lane ropes, no ladder, no handrail, no floating objects, nobody else, no text.",
+   "text": "수영할 땐|수경 꼭 쓰기",
+   "move": "pull",
+   "empty_top": 38
+  },
+  {
+   "image": "High bird's-eye view straight down onto a bright turquoise pool: Mooloo floats on her back relaxed, seen from directly above, face up with a happy smile, clear swim goggles worn DOWN, covering both eyes, both arms spread gently out to the sides, both legs straight and together, whole body visible. She wears a lavender purple swim cap with all her hair tucked inside, and a teal-and-lavender one-piece swimsuit, no eyeglasses. Exactly two arms and two legs, natural anatomy. Sparkling light patterns on the pool floor. No lane ropes, no ladder, no handrail, no floating objects, nobody else, no text.",
+   "text": "=",
+   "move": "up",
+   "empty_top": 38
+  },
+  {
+   "image": "Front view across a clean white washbasin in a bright home bathroom, no urinals: Mooloo faces the viewer, head slightly bowed over the basin, both eyes gently closed, washing her EYES: the wet fingertips of both hands softly touch her closed eyelids, clear water trickling from her eyes down her cheeks, small water drops. Her mouth is fully visible, closed in a calm relieved smile, and her hands are NOT near her mouth. An intact chrome faucet with running clear water stands at the lower front of the picture. Damp short black bob hair, plain white T-shirt. NO eyeglasses, no swim cap, no goggles. Exactly two hands, five fingers each, natural anatomy. Pale mint tiled wall, no mirror, no bottles, nobody else, no text.",
+   "text": "끝나면 맑은 물로|눈가 살살 헹구기",
+   "move": "right",
+   "empty_top": 38
+  },
+  {
+   "from": 7,
+   "text": "="
+  }
+ ],
+ "music": "Cheerful bubbly instrumental: playful hopping pizzicato and marimba like a bunny, a short comic pause, then a fresh relaxed groove with ukulele, glockenspiel, soft claps and bubble-pop synth plucks, 116 BPM",
+ "caption": "수영만 하면 토끼 눈 돼요? 🐰\n수경 깜빡하고 그냥 들어갔다가 눈이 빨개진 적 있죠?\n\n💧 물루 TIP · 수영 후 눈이 따가울 때\n수영할 땐 수경을 꼭 쓰고, 끝나면 맑은 물로 눈가를 살살 헹궈요. 충혈이나 통증이 계속되면 안과 진료를 받아요.\n\n다음 수영 팁은 @with_mooloo 에서 매일 만나요 💧\n\n#수영팁 #수영스타그램 #수영 #수영장 #수경 #눈건강 #수영초보 #물루의수영일기 #mooloo #물루"
+}
